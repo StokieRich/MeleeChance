@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moonstone Melee Card Probability</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cinzel', serif;
+      background: #0e0e0e;
+      color: #f4eee1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      max-width: 600px;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+    label, p {
+      font-size: 1.2em;
+    }
+    input[type=number] {
+      font-size: 1.2em;
+      width: 80px;
+      text-align: center;
+      margin: 10px;
+    }
+    input[type=checkbox] {
+      transform: scale(1.5);
+      margin-left: 10px;
+    }
+    button {
+      font-size: 1.2em;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #333;
+      color: #f4eee1;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #555;
+    }
+    .result {
+      font-size: 1.5em;
+      margin-top: 20px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Melee Card Probability</h1>
+
+    <label>
+      Melee Stat:
+      <input type="number" id="meleeStat" min="1" max="10" value="">
+    </label>
+    <br><br>
+
+    <label>
+      Attacker? 
+      <input type="checkbox" id="attacker">
+    </label>
+    <br><br>
+
+    <button onclick="calculate()">Calculate Probability</button>
+    <button onclick="goForIt()" id="goButton" disabled>Go For It</button>
+    <button onclick="resetForm()">Reset</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const totalCards = 18;
+    const copiesOfCard = 3;
+    let currentDraw = 0;
+
+    function combinations(n, k) {
+      if (k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      let res = 1;
+      for (let i = 1; i <= k; i++) {
+        res *= (n - (k - i));
+        res /= i;
+      }
+      return res;
+    }
+
+    function probabilityAtLeastOne(drawCount) {
+      const withoutCard = combinations(totalCards - copiesOfCard, drawCount);
+      const totalCombos = combinations(totalCards, drawCount);
+      return 1 - (withoutCard / totalCombos);
+    }
+
+    function calculate() {
+      let meleeStat = parseInt(document.getElementById('meleeStat').value, 10);
+      const isAttacker = document.getElementById('attacker').checked;
+
+      if (isNaN(meleeStat)) {
+        document.getElementById('result').innerText = "Please enter a melee stat.";
+        return;
+      }
+
+      currentDraw = meleeStat + (isAttacker ? 2 : 0);
+
+      const prob = probabilityAtLeastOne(currentDraw);
+      document.getElementById('result').innerText =
+        `Chance of drawing at least one specific card: ${(prob * 100).toFixed(1)}%`;
+
+      document.getElementById('goButton').disabled = false;
+    }
+
+    function goForIt() {
+      const newDraw = currentDraw + 2;
+      const prob = probabilityAtLeastOne(newDraw);
+      document.getElementById('result').innerText += 
+        `\n\nIf you Go For It (+2 cards): ${(prob * 100).toFixed(1)}%`;
+      document.getElementById('goButton').disabled = true;
+    }
+
+    function resetForm() {
+      document.getElementById('meleeStat').value = '';
+      document.getElementById('attacker').checked = false;
+      document.getElementById('result').innerText = '';
+      document.getElementById('goButton').disabled = true;
+      currentDraw = 0;
+    }
+  </script>
+</body>
+</html>
